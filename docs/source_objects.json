@@ -1,0 +1,91 @@
+{
+  "description": "Computation objects copied unchanged; only package imports are relocated.",
+  "source_project": "Module_Composition_20261107",
+  "objects": [
+    {
+      "source": "code/vendor/legacy/pilot.py",
+      "symbol": "seed_all",
+      "sha256": "dd77b50b522fa4cc94ba5e546785ca1188355aca16c464133882cb3a7711a351"
+    },
+    {
+      "source": "code/vendor/legacy/pilot.py",
+      "symbol": "take",
+      "sha256": "26442e9f2a46eee130ab52b1998d3e8bba743c02e5ca2bd5facd5c6ad110dc10"
+    },
+    {
+      "source": "code/vendor/legacy/pilot.py",
+      "symbol": "corrupt",
+      "sha256": "3c5155558db0bbccf339ce79222e74f80d4cc7fc5ac5e87e720f1c6f1cfbb93e"
+    },
+    {
+      "source": "code/vendor/legacy/pilot.py",
+      "symbol": "TemporalEncoder",
+      "sha256": "5fdd1280d855e91794f8846e81cc2e077117ba4884721671358ac505b159e04b"
+    },
+    {
+      "source": "code/vendor/spiking.py",
+      "symbol": "temporal_bins",
+      "sha256": "20871a631301be14825139e268d3089ea015c66d5b641d4f2eaa3f13fcf4c65e"
+    },
+    {
+      "source": "code/vendor/spiking.py",
+      "symbol": "TemporalAdapter",
+      "sha256": "f72438f3d7b72af07487353ca162be8684c969fd4a660482940c20451045c324"
+    },
+    {
+      "source": "code/vendor/model.py",
+      "symbol": "RelationModel",
+      "sha256": "add16a1d9371ea1f291ac3c8d77cc33e9d5f403534fbfaa006c2f7bf892d011f"
+    },
+    {
+      "source": "code/vendor/model.py",
+      "symbol": "separation_penalty",
+      "sha256": "bb876dcb82f3d79b4b8768f709ce5ad046fcb09a9dee46b21125b76360b2883c"
+    },
+    {
+      "source": "code/composition.py",
+      "symbol": "CompositionModel",
+      "sha256": "8891af8b453ba6b3348fa86ebc1d2a596c93cb6447ea550002da041b1e4392bb"
+    },
+    {
+      "source": "round2/code/model_round2.py",
+      "symbol": "Model",
+      "sha256": "964dc424d34cf73907fc53d58ec1e82835787ad19667de0f2de9339b9fb28581"
+    },
+    {
+      "source": "code/vendor/reference_pathway/evaluate.py",
+      "symbol": "probabilities",
+      "sha256": "4348f63e25e872c257a6c53f0c39ba652c8bf75bffcf789b9ca5fd2fd0ba8160"
+    },
+    {
+      "source": "code/vendor/reference_pathway/evaluate.py",
+      "symbol": "metrics",
+      "sha256": "dcdf2f93ec4cdab516c31766ed7268a3b41b6a5aa2e2c664982dd7ba2e6e8e6f"
+    },
+    {
+      "source": "code/vendor/evaluation.py",
+      "symbol": "metrics",
+      "sha256": "f46d89e0a20c0bd41d37c5f1a11676281f2a87e8e1bb49a5492227d0f92cbb07"
+    },
+    {
+      "source": "mustardpp_v2/code/mustard_common.py",
+      "symbol": "metrics",
+      "sha256": "7ad77382067a0c3528311a184be8cf4255f84aeecf14d2768e69c0f285b26d67"
+    },
+    {
+      "source": "cross_dataset_anchor/common.py",
+      "symbol": "pooled",
+      "sha256": "d59bf94378b018d101550316a5226d19a2da6f02ad33ad8a78b9f42c9dc9db2b"
+    },
+    {
+      "source": "mustardpp_anchor/run.py",
+      "symbol": "kernel",
+      "sha256": "74360459b8707fe7a3f9444936862f82da99e059fb524259cf82471b9db31a6f"
+    },
+    {
+      "source": "mustardpp_anchor/run.py",
+      "symbol": "features",
+      "sha256": "300df4b47f23929c5d0bd22bdc1ded1ee71be03175f3c8421878bdce0a428a4d"
+    }
+  ]
+}
