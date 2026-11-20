@@ -6,7 +6,7 @@
 
 Jiahao Qin · Yiwen Wang
 
-[Installation](#installation) · [Data](#data) · [Training and evaluation](#training-and-evaluation) · [Protocol](docs/protocol.md)
+[Manuscript v31](paper/v31/) · [Installation](#installation) · [Data](#data) · [Training and evaluation](#training-and-evaluation) · [Protocol](docs/protocol.md)
 
 </div>
 
