@@ -1,5 +1,18 @@
 # Fixed PARE protocol
 
+## Benchmarks and partitions
+
+The main article evaluates sarcasm on MUStARD and MUStARD++, then extends the
+same method to Chinese sentiment on CH-SIMS. UR-FUNNY humor detection is in the
+supplement. The two sarcasm corpora share ancestry and are evaluated separately.
+
+Original MUStARD uses the released five speaker-dependent outer folds, each
+with 138 held-out targets. Within the 552-target outer training pool, stratified
+splitting with seed `142 + fold` reserves 83 validation targets, leaving 469
+for training. MUStARD++ uses the registered 1202-target utterance-stratified
+five-fold split (shuffle seed 42). Both use target utterances only. Each seed's
+held-out predictions are concatenated across folds before scoring.
+
 ## Neural proposal
 
 Private width 96; each pair map outputs 48 coordinates; the stacked 144-vector
@@ -23,7 +36,7 @@ The test split is not opened by the training command.
 
 The additive native-feature RBF kernel has weights 0.6/0.2/0.2. UR-FUNNY uses
 SVC C=10 and gamma=1. CH-SIMS uses SVR C=10, epsilon=0.1 and gamma=1.
-MUStARD++ selects gamma in {1,4} and C in {1,10} within each outer fold by mean
+MUStARD and MUStARD++ select gamma in {1,4} and C in {1,10} within each outer fold by mean
 validation macro F1 of the final composition for neural seeds 42 and 93,
 then validation accuracy, then lower C. Candidate order breaks any remaining
 tie as in the archived selection code. Neither test labels nor other folds'
@@ -34,7 +47,7 @@ Clip regression scores to [-1,1]. The final score is 0.75*a + 0.25*n.
 
 ## Metrics
 
-- MUStARD++: accuracy, weighted precision, weighted recall, weighted F1,
+- MUStARD and MUStARD++: accuracy, weighted precision, weighted recall, weighted F1,
   macro F1, unweighted average recall, MAE and Pearson correlation.
   Decision rule: score >= 0. Pool five held-out folds once per seed.
 - UR-FUNNY: MAE, Pearson correlation, accuracy and weighted F1.

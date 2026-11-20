@@ -9,7 +9,7 @@ from sklearn.preprocessing import StandardScaler, normalize
 from sklearn.svm import SVC, SVR
 from threadpoolctl import threadpool_limits
 from .data import load_npz, tensors, disjoint, write_json
-from .model import Proposal, DATASETS, bound_proposal, compose
+from .model import Proposal, DATASETS, SARCASM_DATASETS, bound_proposal, compose
 from .layers import seed_all, take, corrupt
 from .kernel_core import pooled, kernel
 from .metrics import evaluate, selection
@@ -103,8 +103,8 @@ def native_features(path):
 
 
 def raw_features(data, dataset):
-    if dataset == 'mustardpp':
-        # MUStARD++ reference uses the original native-feature summaries before AV normalization.
+    if dataset in SARCASM_DATASETS:
+        # Both sarcasm protocols summarize native AV features before neural normalization.
         return [data['text']] + [np.concatenate([data[m].mean(1), data[m].std(1)], axis=1)
                                 for m in ('audio', 'vision')]
     return pooled(data)
@@ -129,12 +129,12 @@ def anchor(a):
     out = Path(a.output)
     out.mkdir(parents=True, exist_ok=False)
     root = Path(a.data)
-    reader = (lambda split: native_features(root / (split + '.npz'))) if a.dataset == 'mustardpp' else (lambda split: load_npz(root / (split + '.npz'), a.dataset))
+    reader = (lambda split: native_features(root / (split + '.npz'))) if a.dataset in SARCASM_DATASETS else (lambda split: load_npz(root / (split + '.npz'), a.dataset))
     train = reader('train')
     f, scalers = fitted_features(train, a.dataset)
-    if a.dataset == 'mustardpp':
+    if a.dataset in SARCASM_DATASETS:
         if not a.proposal_valid or len(a.proposal_valid) != 2:
-            raise ValueError('MUStARD++ requires validation predictions of neural seeds 42 and 93')
+            raise ValueError('Sarcasm references require validation predictions of neural seeds 42 and 93')
         valid = reader('valid')
         disjoint(train, valid)
         proposals = []
@@ -152,7 +152,7 @@ def anchor(a):
         model.fit(kernel(f, f, 'text_anchor', gamma), train['target'])
         bundle = dict(model=model, train_features=f, scalers=scalers, train_ids=train['ids'],
                       dataset=a.dataset, gamma=gamma, C=c)
-        if a.dataset == 'mustardpp':
+        if a.dataset in SARCASM_DATASETS:
             scores = [evaluate(a.dataset, valid['target'], compose(reference_scores(bundle, valid, a.dataset), n)) for n in proposals]
             rank = (-np.mean([s['MacroF1'] for s in scores]), -np.mean([s['Acc'] for s in scores]), c)
         else:
@@ -176,7 +176,7 @@ def evaluation(a):
     bundle = joblib.load(a.anchor)
     if bundle['dataset'] != a.dataset:
         raise ValueError('Reference dataset mismatch')
-    original = native_features(a.native_data) if a.dataset == 'mustardpp' else raw
+    original = native_features(a.native_data) if a.dataset in SARCASM_DATASETS else raw
     if not np.array_equal(original['ids'], raw['ids']) or not np.array_equal(original['target'], raw['target']):
         raise ValueError('Native/neural arrays are not aligned')
     reference = reference_scores(bundle, original, a.dataset)
@@ -211,8 +211,8 @@ def main():
     args = parser.parse_args()
     if args.command == 'neural' and args.epochs < 1:
         parser.error('--epochs must be positive')
-    if args.command == 'evaluate' and args.dataset == 'mustardpp' and not args.native_data:
-        parser.error('MUStARD++ evaluation requires --native-data')
+    if args.command == 'evaluate' and args.dataset in SARCASM_DATASETS and not args.native_data:
+        parser.error('Sarcasm evaluation requires --native-data')
     with threadpool_limits(limits=args.threads):
         args.function(args)
 

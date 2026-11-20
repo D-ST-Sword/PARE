@@ -3,8 +3,9 @@ from torch import nn
 from .architecture import Model
 from .relation import separation_penalty
 
-DATASETS = ('mustardpp', 'urfunny', 'sims')
-DIMS = {'mustardpp': (1024, 25, 2048), 'urfunny': (1024, 81, 371),
+SARCASM_DATASETS = ('mustard', 'mustardpp')
+DATASETS = (*SARCASM_DATASETS, 'sims', 'urfunny')
+DIMS = {'mustard': (1024, 25, 2048), 'mustardpp': (1024, 25, 2048), 'urfunny': (1024, 81, 371),
         'sims': (768, 33, 709)}
 
 

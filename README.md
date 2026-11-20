@@ -2,7 +2,7 @@
 
 # PARE
 
-**Proximal Anchoring of Relational Evidence for Multimodal Affective Understanding**
+**PARE: Proximal Decision Revision for Multimodal Sarcasm Detection**
 
 Jiahao Qin · Yiwen Wang
 
@@ -10,7 +10,13 @@ Jiahao Qin · Yiwen Wang
 
 </div>
 
-PARE starts with a kernel prediction from text, audio and video. A second model reads the same utterance through pairwise modality projections and a temporal audiovisual pathway. At inference, the prediction moves one quarter of the way from the kernel score `a` toward the bounded neural score `n`: `a + (n - a) / 4`. The two predictors are trained separately on the task labels.
+PARE (Proximal Anchoring of Relational Evidence) separates the formation of a corrective direction from the regulation of its influence. A native-feature reference preserves an existing judgment; a relational-temporal proposal reads pairwise modality relations and changes in audiovisual delivery. Their difference supplies a revision, and a reference-centered proximal operator controls how far that revision moves the final prediction.
+
+![PARE model and reference-relative revision](docs/figures/Fig1_PARE_v31.png)
+
+The two predictors are trained separately on the task labels. At inference, PARE computes `d = n - a` and `s = a + d / 4`. The same rule contracts proposal displacement and restricts possible class reversals to reference scores in `[-1/3, 1/3]`. [Method and figure guide](docs/method.md) connects the implementation to the correction-utility condition and the exact decision envelope.
+
+The v31 manuscript centers on **MUStARD and MUStARD++ sarcasm detection**, with **CH-SIMS** as a sentiment extension. UR-FUNNY is retained as a supplementary humor experiment. [Editable Figure 1](docs/figures/Fig1_PARE_v31.drawio) and [vector artwork](docs/figures/Fig1_PARE_v31.svg) accompany the preview.
 
 ## Installation
 
@@ -29,39 +35,47 @@ The commands take prepared feature arrays with aligned utterance IDs. Obtain the
 
 | Dataset (CLI key) | Text encoder | Text / audio / visual dimensions |
 | --- | --- | --- |
+| [MUStARD](https://github.com/soujanyaporia/MUStARD) (`mustard`) | RoBERTa-large | 1024 / 25 / 2048 |
 | [MUStARD++](https://github.com/cfiltnlp/MUStARD_Plus_Plus) (`mustardpp`) | RoBERTa-large | 1024 / 25 / 2048 |
-| [UR-FUNNY](https://github.com/ROC-HCI/UR-FUNNY) (`urfunny`) | RoBERTa-large | 1024 / 81 / 371 |
 | [CH-SIMS](https://github.com/thuiar/MMSA) (`sims`) | Chinese RoBERTa-wwm-ext | 768 / 33 / 709 |
+| [UR-FUNNY](https://github.com/ROC-HCI/UR-FUNNY) (`urfunny`, supplement) | RoBERTa-large | 1024 / 81 / 371 |
 
 ## Training and evaluation
 
-For UR-FUNNY, fit the reference once, then train a neural proposal for each seed. Each command writes to a new output directory.
+For each sarcasm outer fold, train neural proposals first. Fit the reference with the native feature arrays and validation predictions from seeds 42 and 93, then evaluate each seed's paired reference and proposal. Each command writes to a new output directory.
 
 ```bash
-python -m pare.cli anchor --dataset urfunny \
-  --data data/urfunny --output runs/urfunny_reference
+python -m pare.cli neural --dataset mustard --seed 42 \
+  --data data/mustard/fold0 --device cuda:0 --output runs/mustard_f0_s42
 
-python -m pare.cli neural --dataset urfunny --seed 42 \
-  --data data/urfunny --device cuda:0 --output runs/urfunny_s42
+python -m pare.cli neural --dataset mustard --seed 93 \
+  --data data/mustard/fold0 --device cuda:0 --output runs/mustard_f0_s93
 
-python -m pare.cli evaluate --dataset urfunny \
-  --data data/urfunny/test.npz --checkpoint runs/urfunny_s42/best.pt \
-  --anchor runs/urfunny_reference/anchor.joblib \
-  --device cuda:0 --output runs/urfunny_s42_test
+python -m pare.cli anchor --dataset mustard \
+  --data data/mustard/fold0/native \
+  --proposal-valid runs/mustard_f0_s42/valid.npz runs/mustard_f0_s93/valid.npz \
+  --output runs/mustard_f0_reference
+
+python -m pare.cli evaluate --dataset mustard \
+  --data data/mustard/fold0/test.npz \
+  --native-data data/mustard/fold0/native/test.npz \
+  --checkpoint runs/mustard_f0_s42/best.pt \
+  --anchor runs/mustard_f0_reference/anchor.joblib \
+  --device cuda:0 --output runs/mustard_f0_s42_test
 ```
 
 The paper uses 30 epochs and seeds **7, 22, 42, 93 and 99**. Evaluation writes the reference, proposal and composed scores together with the task metrics. Reported rates in the output files are fractions.
 
-For **CH-SIMS**, use `--dataset sims` and the Chinese feature cache. For **MUStARD++**, train the neural models on each outer fold first. Fit that fold's reference with its native feature arrays and the validation predictions from seeds 42 and 93:
+Repeat for all five outer folds and all five seeds. Pool held-out predictions once per seed before computing F1. For **MUStARD++**, use `--dataset mustardpp` with its own fold manifests and feature arrays; do not mix the two corpora's partitions. The [protocol](docs/protocol.md) describes the original and expanded folds.
+
+For **CH-SIMS**, use `--dataset sims` and the Chinese feature cache. Its reference uses the prepared arrays and fixed hyperparameters:
 
 ```bash
-python -m pare.cli anchor --dataset mustardpp \
-  --data data/mustardpp/fold0/native \
-  --proposal-valid runs/fold0_s42/valid.npz runs/fold0_s93/valid.npz \
-  --output runs/fold0_reference
+python -m pare.cli anchor --dataset sims \
+  --data data/sims --output runs/sims_reference
 ```
 
-Pass `--native-data data/mustardpp/fold0/native/test.npz` at evaluation. Pool the five held-out folds once per seed before computing F1. The [protocol](docs/protocol.md) describes fold selection and scoring.
+Train and evaluate neural proposals with the same commands using the appropriate dataset key, paths and seed; `--native-data` is required only for the sarcasm protocols. The supplementary UR-FUNNY experiment uses `--dataset urfunny` and its fixed train/validation/test split.
 
 ## Implementation
 

@@ -21,3 +21,18 @@ Completed checks (2026-11-17):
 These are code-packaging checks, not new benchmark runs. Reproducing the paper
 requires the matching prepared features and split IDs, the specified 30-epoch
 schedule, and the registered MUStARD++ fold-local selection procedure.
+
+## v31 synchronization, 2026-11-21
+
+The README, method guide and approved four-panel Figure 1 now follow the
+sarcasm-focused manuscript. The portable CLI adds an explicit `mustard` key for
+the original corpus, using the same architecture, native-feature reference path,
+validation selection and eight-metric evaluator as the existing sarcasm adapter.
+The dataset keys keep the two corpora's prepared arrays and reference bundles
+distinct. Existing model objects and parameter shapes are unchanged.
+
+Eight CPU unit tests pass. Added checks establish identical initialized forward
+outputs, losses, separation penalties, native summaries and metrics for the two
+sarcasm adapters on matched synthetic inputs. A second check verifies the exact
+residual-form composition and attainable-score bounds shown in Figure 1.
+These checks do not train or replace benchmark models.

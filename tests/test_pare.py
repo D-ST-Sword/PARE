@@ -7,7 +7,8 @@ from pare import Proposal, compose, bound_proposal
 from pare.model import DIMS
 from pare.metrics import evaluate
 from pare.kernel_core import kernel
-from pare.cli import criterion
+from pare.cli import criterion, raw_features
+from pare.metrics import selection
 
 torch.set_num_threads(2)
 
@@ -76,6 +77,40 @@ class PARETests(unittest.TestCase):
         k = kernel(x, x, 'text_anchor', 1.)
         self.assertTrue(np.allclose(k, k.T))
         self.assertTrue(np.allclose(np.diag(k), 1.))
+
+    def test_original_mustard_uses_same_sarcasm_computation(self):
+        torch.manual_seed(42)
+        original = Proposal('mustard').eval()
+        torch.manual_seed(42)
+        expanded = Proposal('mustardpp').eval()
+        batch = self.batch('mustard')
+        with torch.no_grad():
+            out = original(batch)
+            other = expanded(batch)
+        for key in out:
+            if isinstance(out[key], torch.Tensor):
+                self.assertTrue(torch.equal(out[key], other[key]), key)
+        self.assertTrue(torch.equal(original.penalty(out, batch['target']),
+                                    expanded.penalty(other, batch['target'])))
+        self.assertTrue(torch.equal(criterion(out, batch['target'], 'mustard'),
+                                    criterion(other, batch['target'], 'mustardpp')))
+        native = {key: value.numpy() for key, value in batch.items()}
+        for a, b in zip(raw_features(native, 'mustard'), raw_features(native, 'mustardpp')):
+            np.testing.assert_array_equal(a, b)
+        target, prediction = np.array([-1., 1., -1., 1.]), np.array([-.2, .1, .3, .8])
+        scores = evaluate('mustard', target, prediction)
+        self.assertEqual(scores, evaluate('mustardpp', target, prediction))
+        self.assertEqual(selection('mustard', scores), selection('mustardpp', scores))
+
+    def test_residual_form_and_attainable_envelope(self):
+        a = np.linspace(-1, 1, 101)[:, None]
+        n = np.broadcast_to(np.linspace(-1, 1, 103)[None, :], (101, 103))
+        a = np.broadcast_to(a, n.shape)
+        s = compose(a, n)
+        np.testing.assert_allclose(s, a + (n - a) / 4, atol=1e-15)
+        self.assertTrue(np.all(s >= .75*a - .25 - 1e-15))
+        self.assertTrue(np.all(s <= .75*a + .25 + 1e-15))
+        np.testing.assert_allclose(s[:, -1] - s[:, 0], .5, atol=1e-15)
 
 
 if __name__ == '__main__':
