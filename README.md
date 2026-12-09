@@ -6,17 +6,30 @@
 
 Jiahao Qin · Yiwen Wang
 
-[Manuscript v31](paper/v31/) · [Installation](#installation) · [Data](#data) · [Training and evaluation](#training-and-evaluation) · [Protocol](docs/protocol.md)
+[Manuscript v31](paper/v31/) · [Datasets](#datasets) · [Installation](#installation) · [Data](#data) · [Training and evaluation](#training-and-evaluation) · [Protocol](docs/protocol.md)
 
 </div>
 
 PARE (Proximal Anchoring of Relational Evidence) separates the formation of a corrective direction from the regulation of its influence. A native-feature reference preserves an existing judgment; a relational-temporal proposal reads pairwise modality relations and changes in audiovisual delivery. Their difference supplies a revision, and a reference-centered proximal operator controls how far that revision moves the final prediction.
 
+## Datasets
+
+| Dataset | Task | Use in PARE | Official source and download instructions |
+| --- | --- | --- | --- |
+| MUStARD | Multimodal sarcasm detection | Main benchmark | [Dataset repository](https://github.com/soujanyaporia/MUStARD) |
+| MUStARD++ | Multimodal sarcasm detection | Main benchmark | [Dataset repository](https://github.com/cfiltnlp/MUStARD_Plus_Plus) |
+| CH-SIMS (ACL 2020) | Chinese multimodal sentiment analysis | Sentiment extension | [MMSA dataset downloads](https://github.com/thuiar/MMSA#2-datasets) |
+| UR-FUNNY | Multimodal humor detection | Supplementary experiment | [Dataset repository](https://github.com/ROC-HCI/UR-FUNNY) |
+
+Obtain the data from the original providers above. See [Data](#data) and [input files and preprocessing](docs/data.md) for the feature arrays used by PARE.
+
+## Model overview
+
 ![PARE model and reference-relative revision](docs/figures/Fig1_PARE_v31.png)
 
 The two predictors are trained separately on the task labels. At inference, PARE computes `d = n - a` and `s = a + d / 4`. The same rule contracts proposal displacement and restricts possible class reversals to reference scores in `[-1/3, 1/3]`. [Method and figure guide](docs/method.md) connects the implementation to the correction-utility condition and the exact decision envelope.
 
-The v31 manuscript centers on **MUStARD and MUStARD++ sarcasm detection**, with **CH-SIMS** as a sentiment extension. UR-FUNNY is retained as a supplementary humor experiment. [Editable Figure 1](docs/figures/Fig1_PARE_v31.drawio) and [vector artwork](docs/figures/Fig1_PARE_v31.svg) accompany the preview.
+[Editable Figure 1](docs/figures/Fig1_PARE_v31.drawio) and [vector artwork](docs/figures/Fig1_PARE_v31.svg) accompany the preview.
 
 ## Installation
 
